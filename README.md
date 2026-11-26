@@ -66,7 +66,7 @@ Prompt credit: DominguesM / [GLM-5.2 One-Shot Pac-Man Benchmark](https://github.
 ## The Results
 
 Prefill and decode are averages over the whole run. Prefill is the prompt tokens the engine computed
-(prefix-cache hits excluded) over the time to first token (Halogen: its prompt-processing time);
+(prefix-cache hits excluded) over the time to first token (Halogen and Maya: their prompt-processing time);
 decode is the output tokens over their generation time. Output tokens include the model's reasoning.
 Time runs from the prompt to the model's final answer, taken from the harness's own session log.
 Each Quant links to that run's notes under The Runs.
@@ -125,6 +125,20 @@ vLLM ran speculative decoding with a DFlash drafter.
 |---|---|---|---|---|---|---|---|---|
 | [MXFP4](#qwen3.8-27b-mxfp4-dsh-xhigh) | vLLM ROCm | DSH | XHigh | 1,462 t/s | 90.8 t/s | 6.07M | 0.14M | 30m31s |
 
+### AMD Strix Halo + 2× Radeon AI Pro R9700
+
+A GMKtec EVO-X3 (AMD Strix Halo, Radeon 8060S) with 128 GB of unified memory and two AMD Radeon AI PRO R9700s
+(32 GB each), each in an AOOSTAR AG03 dock connected over OCuLink. Maya split the model's layers
+across the two R9700s and used the Radeon 8060S as an expert helper over the unified memory, with speculative
+decoding from the model's MTP head.
+
+#### GLM-5.3-Flash
+
+| Quant | Engine | Harness | Effort | Prefill | Decode | In Tok | Out Tok | Time |
+|---|---|---|---|---|---|---|---|---|
+| [Maya-L IQ3_S](#glm-5.3-flash-maya-l-iq3_s-dsh-max) | Maya | DSH | Max | 130 t/s | 79.4 t/s | 6.82M | 0.13M | 71m03s |
+| [Maya-M IQ2_S](#glm-5.3-flash-maya-m-iq2_s-dsh-max) | Maya | DSH | Max | 248 t/s | 55.8 t/s | 17.87M | 0.13M | 73m23s |
+
 **Components:**
 - Models: [Qwen3.8-Flash-Next NVFP4](https://huggingface.co/nvidia/Qwen3.8-Flash-Next-NVFP4) (NVIDIA),
   [DeepSeek-V4.1-Flash EXL3 2.9 bpw](https://huggingface.co/Mia-AiLab/DeepSeek-V4.1-Flash-EXL3-2.9bpw) (Mia-AiLab),
@@ -132,10 +146,13 @@ vLLM ran speculative decoding with a DFlash drafter.
   [Qwen3.8-27B MXFP4](https://huggingface.co/amd/Qwen3.8-27B-Quark-AWQ-MXFP4) (AMD),
   [Qwen3.8-Flash-Next for Halogen](https://huggingface.co/peonist-ai/halogen-qwen3.8-flash-next) (peonist-ai),
   [DeepSeek-V4.1-Flash EXL3 2.8 bpw](https://huggingface.co/jayleaton/DeepSeek-V4.1-Flash-EXL3-2.8bpw) (jayleaton),
-  [DeepSeek-V4.1-Flash-1017 EXL3 2.8 bpw](https://huggingface.co/jayleaton/DeepSeek-V4.1-Flash-1017-EXL3-2.8bpw) (jayleaton).
+  [DeepSeek-V4.1-Flash-1017 EXL3 2.8 bpw](https://huggingface.co/jayleaton/DeepSeek-V4.1-Flash-1017-EXL3-2.8bpw) (jayleaton),
+  [GLM-5.3-Flash Maya-L](https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-GGUF) (peasantsmith),
+  [GLM-5.3-Flash Maya-M](https://huggingface.co/peasantsmith/GLM-5.3-Flash-Maya-M-Derisked-IQ2_S-GGUF) (peasantsmith).
 - Serving recipes and engines: [GLM-5.3-Flash-EXL3-2x-DGX-Sparks](https://github.com/MiaAI-Lab/GLM-5.3-Flash-EXL3-2x-DGX-Sparks) (Mia-AiLab), [DeepSeek-v4.1-Flash-EXL3-2x-DGX-Sparks](https://github.com/MiaAI-Lab/DeepSeek-v4.1-Flash-EXL3-2x-DGX-Sparks) (Mia-AiLab), [vllm-mxfp4](https://github.com/GGZ14/vllm-mxfp4) (GGZ14),
   [Halogen flash server](https://github.com/peonist-ai/halogen-flash-server) (peonist-ai),
-  [deepseek-v41-tensorfold-spark](https://github.com/jayleaton/deepseek-v41-tensorfold-spark) (jayleaton).
+  [deepseek-v41-tensorfold-spark](https://github.com/jayleaton/deepseek-v41-tensorfold-spark) (jayleaton),
+  [Project Maya](https://github.com/mw00/project-maya) (mw00).
 - Harnesses: [DeepSeek Harness](https://www.deepseek.com/en/harness/) (DeepSeek), [ZCode](https://zcode.z.ai/en) (Z.ai),
   [OMP](https://omp.sh/) (oh-my-pi).
 
@@ -336,6 +353,59 @@ tokens were served from the prefix cache.
 
 </td>
 <td width="35%"><a href="https://ilonalumina.github.io/local-llm-pac-man/runs/qwen3.8-27b-mxfp4-dsh-xhigh/"><img src="runs/qwen3.8-27b-mxfp4-dsh-xhigh/screenshots/card.png" width="100%" alt="Play this game"></a></td>
+</tr>
+</table>
+
+### AMD Strix Halo + 2× Radeon AI Pro R9700
+
+#### GLM-5.3-Flash
+
+<a name="glm-5.3-flash-maya-l-iq3_s-dsh-max"></a>
+
+<table>
+<tr>
+<td valign="top" width="65%">
+
+##### Maya-L IQ3_S, Maya, DSH, Max
+
+GLM wrote the game in one pass and checked the maze (31 rows, 254 dots, 4 power pellets) and the script's
+syntax from the shell. It then wrote a headless Node suite of 27 gameplay checks; the failures it reported were
+in the suite's own setup (a ghost placed outside the eat radius, then a wait that was too short), which it
+corrected. In the harness's browser one screenshot showed no ghosts; it
+traced the render in Node, added an on-canvas error trap to the page, and found on later screenshots that it
+had caught the death animation, where the ghosts are hidden (5 screenshots, 5 image reads). 40 tool calls, zero
+errors, no context compaction, 71 min 3 s. 98.7% of its 6.8 million prompt tokens were served from the prefix
+cache.
+
+[▶ Play](https://ilonalumina.github.io/local-llm-pac-man/runs/glm-5.3-flash-maya-l-iq3_s-dsh-max/) ·
+[Source](runs/glm-5.3-flash-maya-l-iq3_s-dsh-max/pacman.html)
+
+</td>
+<td width="35%"><a href="https://ilonalumina.github.io/local-llm-pac-man/runs/glm-5.3-flash-maya-l-iq3_s-dsh-max/"><img src="runs/glm-5.3-flash-maya-l-iq3_s-dsh-max/screenshots/card.png" width="100%" alt="Play this game"></a></td>
+</tr>
+</table>
+
+<a name="glm-5.3-flash-maya-m-iq2_s-dsh-max"></a>
+
+<table>
+<tr>
+<td valign="top" width="65%">
+
+##### Maya-M IQ2_S, Maya, DSH, Max
+
+GLM designed its own 28×31 maze and validated it with a Node checker it wrote (dimensions, symmetry,
+connectivity, dead ends) before writing the game. It then wrote a headless Node suite that runs the game's
+script against a stubbed DOM through debug hooks it added to the game; the suite found one real bug, eaten
+ghosts never turning into eyes, which it fixed, and then passed 8 runs in a row. It served the file locally and
+checked the title screen, play, frightened mode and the death animation in the harness's browser from
+instrumented test copies (10 screenshots, 10 image reads). 95 tool calls, zero errors, no context compaction,
+73 min 23 s. 98.6% of its 17.9 million prompt tokens were served from the prefix cache.
+
+[▶ Play](https://ilonalumina.github.io/local-llm-pac-man/runs/glm-5.3-flash-maya-m-iq2_s-dsh-max/) ·
+[Source](runs/glm-5.3-flash-maya-m-iq2_s-dsh-max/pacman.html)
+
+</td>
+<td width="35%"><a href="https://ilonalumina.github.io/local-llm-pac-man/runs/glm-5.3-flash-maya-m-iq2_s-dsh-max/"><img src="runs/glm-5.3-flash-maya-m-iq2_s-dsh-max/screenshots/card.png" width="100%" alt="Play this game"></a></td>
 </tr>
 </table>
 
